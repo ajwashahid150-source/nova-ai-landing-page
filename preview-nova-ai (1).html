@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nova AI — Automate the busywork. Focus on the work.</title>
+<meta name="description" content="Nova AI is the operating layer for teams that automate repetitive work, analyze data in real time, and ship faster without adding headcount." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   NOVA AI — Design Tokens
+   ============================================================ */
+:root {
+  /* Core palette */
+  --black: #050505;
+  --grey-dark: #111111;
+  --charcoal: #1a1a1a;
+  --graphite: #242424;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Accents */
+  --blue: #3b6bff;
+  --blue-soft: rgba(59, 107, 255, 0.14);
+  --cyan: #00e6d8;
+  --cyan-soft: rgba(0, 230, 216, 0.14);
+  --white: #f4f6f8;
+  --white-dim: rgba(244, 246, 248, 0.62);
+  --white-faint: rgba(244, 246, 248, 0.38);
+
+  /* Gradients */
+  --grad-accent: linear-gradient(120deg, var(--blue), var(--cyan));
+  --grad-radial: radial-gradient(circle at 30% 20%, rgba(59, 107, 255, 0.16), transparent 60%);
+
+  /* Type */
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Layout */
+  --container: 1240px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   Reset
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input { font: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+section { position: relative; padding: 140px 0; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 18px;
+}
+.eyebrow::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.section-head {
+  max-width: 640px;
+  margin: 0 auto 64px;
+  text-align: center;
+}
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+.section-head p {
+  color: var(--white-dim);
+  font-size: 17px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease);
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--grad-accent);
+  color: #04070f;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(59, 107, 255, 0.55); }
+.btn-ghost {
+  border: 1px solid var(--line-strong);
+  color: var(--white);
+  background: rgba(255,255,255,0.02);
+}
+.btn-ghost:hover { border-color: var(--cyan); background: rgba(0,230,216,0.06); }
+.btn-block { width: 100%; }
+
+/* reveal utility */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 20px 0;
+  transition: background 0.4s var(--ease), padding 0.4s var(--ease), border-color 0.4s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+.nav.scrolled {
+  padding: 12px 0;
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner { display: flex; align-items: center; justify-content: space-between; }
+
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+.logo-mark {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--grad-accent);
+  position: relative;
+  flex-shrink: 0;
+}
+.logo-mark::after {
+  content: "";
+  position: absolute; inset: 7px;
+  border-radius: 3px;
+  background: var(--black);
+}
+
+.nav-links { display: flex; align-items: center; gap: 36px; }
+.nav-links a {
+  font-size: 14px;
+  color: var(--white-dim);
+  position: relative;
+  padding: 4px 0;
+  transition: color 0.25s ease;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a::after {
+  content: "";
+  position: absolute; left: 0; right: 100%; bottom: -2px;
+  height: 1px;
+  background: var(--cyan);
+  transition: right 0.3s var(--ease);
+}
+.nav-links a:hover::after { right: 0; }
+
+.nav-actions { display: flex; align-items: center; gap: 14px; }
+.nav-actions .btn-ghost { padding: 10px 20px; font-size: 14px; }
+.nav-actions .btn-primary { padding: 10px 22px; font-size: 14px; }
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  width: 26px;
+  z-index: 1100;
+}
+.nav-toggle span {
+  height: 2px; width: 100%;
+  background: var(--white);
+  border-radius: 2px;
+  transition: transform 0.35s var(--ease), opacity 0.25s ease;
+}
+.nav-toggle.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.active span:nth-child(2) { opacity: 0; }
+.nav-toggle.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero {
+  padding: 200px 0 120px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--grad-radial);
+  pointer-events: none;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 50% at 50% 20%, black 40%, transparent 80%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.35; pointer-events: none; }
+.orb-1 { width: 420px; height: 420px; background: var(--blue); top: -120px; right: -80px; animation: float 14s ease-in-out infinite; }
+.orb-2 { width: 300px; height: 300px; background: var(--cyan); bottom: -80px; left: -60px; animation: float 18s ease-in-out infinite reverse; }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, -30px); }
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 64px;
+  align-items: center;
+  position: relative;
+}
+
+.hero-copy h1 {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5vw, 62px);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 22px;
+}
+.hero-copy h1 span {
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-copy p {
+  font-size: 18px;
+  color: var(--white-dim);
+  max-width: 480px;
+  margin-bottom: 34px;
+}
+.hero-actions { display: flex; gap: 14px; margin-bottom: 46px; flex-wrap: wrap; }
+.hero-actions .btn { padding: 15px 30px; }
+
+.hero-social-proof { display: flex; align-items: center; gap: 16px; }
+.avatar-stack { display: flex; }
+.avatar-stack span {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--black);
+  margin-left: -10px;
+  background: var(--graphite);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--white-dim);
+}
+.avatar-stack span:first-child { margin-left: 0; }
+.rating { display: flex; flex-direction: column; gap: 2px; }
+.rating .stars { color: var(--cyan); font-size: 13px; letter-spacing: 2px; }
+.rating small { color: var(--white-faint); font-size: 12.5px; }
+
+.hero-trusted { margin-top: 64px; }
+.hero-trusted p {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white-faint);
+  margin-bottom: 20px;
+}
+.logo-row { display: flex; align-items: center; gap: 40px; flex-wrap: wrap; opacity: 0.6; }
+.logo-row svg { height: 20px; width: auto; color: var(--white); }
+
+/* ---- Hero Dashboard ---- */
+.hero-visual { position: relative; }
+.dashboard {
+  position: relative;
+  background: linear-gradient(180deg, var(--charcoal), var(--grey-dark));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,0.7);
+}
+.dashboard-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.dashboard-dots { display: flex; gap: 6px; }
+.dashboard-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
+.dashboard-title { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--white-faint); text-transform: uppercase; }
+.dashboard-live { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--cyan); }
+.dashboard-live span { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+.dashboard-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+.dboard-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+.dboard-card .label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white-faint); margin-bottom: 8px; display: block; }
+.dboard-card .value { font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+.dboard-card .delta { font-size: 12px; color: var(--cyan); margin-top: 4px; display: inline-block; }
+
+.chart-card { grid-column: 1 / 2; }
+.chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 70px; margin-top: 10px; }
+.chart-bars i {
+  flex: 1;
+  background: linear-gradient(180deg, var(--cyan), var(--blue));
+  border-radius: 3px 3px 0 0;
+  opacity: 0.85;
+  animation: rise 1.4s var(--ease) backwards;
+}
+@keyframes rise { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); } }
+
+.progress-card .bar-track { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 8px; }
+.progress-card .bar-fill { height: 100%; border-radius: 6px; background: var(--grad-accent); animation: fillbar 1.6s var(--ease) forwards; }
+@keyframes fillbar { from { width: 0; } }
+
+.activity-card { grid-column: 1 / 3; }
+.activity-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+.activity-row:first-of-type { border-top: none; }
+.activity-row .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); margin-right: 8px; display: inline-block; }
+.activity-row .who { color: var(--white-dim); flex: 1; }
+.activity-row .when { color: var(--white-faint); font-family: var(--font-mono); font-size: 11px; }
+
+.status-card { display: flex; align-items: center; justify-content: space-between; }
+.status-card .value { font-size: 15px; color: var(--cyan); }
+
+.dashboard-float {
+  position: absolute;
+  background: var(--grey-dark);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,0.8);
+  animation: floaty 6s ease-in-out infinite;
+}
+.dashboard-float.f1 { top: -22px; left: 28px; animation-delay: 0.4s; }
+.dashboard-float.f2 { bottom: -20px; right: 20px; animation-delay: 1.2s; }
+@keyframes floaty { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-10px);} }
+.dashboard-float .ico { width: 26px; height: 26px; border-radius: 7px; background: var(--grad-accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.dashboard-float .txt { font-size: 12px; line-height: 1.3; }
+.dashboard-float .txt b { display: block; font-size: 13px; }
+.dashboard-float .txt small { color: var(--white-faint); }
+
+/* ============================================================
+   Trusted strip
+   ============================================================ */
+.trusted-strip { padding: 60px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.trusted-strip .container { display: flex; align-items: center; gap: 48px; flex-wrap: wrap; justify-content: space-between; }
+.trusted-strip p { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white-faint); }
+.trusted-strip .logo-row { opacity: 0.55; }
+
+/* ============================================================
+   Features
+   ============================================================ */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.feature-card {
+  background: var(--grey-dark);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0, 230, 216, 0.35);
+  box-shadow: 0 24px 50px -24px rgba(0, 230, 216, 0.25);
+}
+.feature-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  border: 1px solid var(--line-strong);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  color: var(--cyan);
+  transition: transform 0.4s var(--ease), background 0.4s var(--ease);
+}
+.feature-card:hover .feature-icon { transform: rotate(-8deg) scale(1.08); background: var(--cyan-soft); }
+.feature-card h3 { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin-bottom: 10px; }
+.feature-card p { color: var(--white-dim); font-size: 14.5px; }
+
+/* ============================================================
+   Statistics
+   ============================================================ */
+.stats { background: var(--grey-dark); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+.stat-item .num {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 700;
+  background: var(--grad-accent);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.stat-item .cap { color: var(--white-dim); font-size: 14px; margin-top: 8px; }
+
+/* ============================================================
+   How it works
+   ============================================================ */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; position: relative; }
+.step-card { position: relative; padding: 32px 28px; background: var(--grey-dark); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.step-index { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); letter-spacing: 0.1em; margin-bottom: 18px; }
+.step-card h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 10px; }
+.step-card p { color: var(--white-dim); font-size: 14.5px; }
+.step-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--cyan-soft); border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; color: var(--cyan); margin-bottom: 16px; }
+
+/* ============================================================
+   About
+   ============================================================ */
+.about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.about-copy h2 { font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 42px); margin-bottom: 20px; line-height: 1.15; }
+.about-copy p { color: var(--white-dim); margin-bottom: 18px; font-size: 15.5px; }
+.about-list { display: grid; gap: 14px; margin-top: 26px; }
+.about-list li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; color: var(--white-dim); }
+.about-list svg { flex-shrink: 0; color: var(--cyan); margin-top: 2px; }
+
+.about-visual { position: relative; aspect-ratio: 1/1; border-radius: var(--radius-lg); border: 1px solid var(--line); background: linear-gradient(160deg, var(--charcoal), var(--grey-dark)); overflow: hidden; }
+.about-visual .ring { position: absolute; border-radius: 50%; border: 1px solid var(--line-strong); }
+.about-visual .r1 { width: 70%; height: 70%; top: 15%; left: 15%; animation: spin 40s linear infinite; }
+.about-visual .r2 { width: 46%; height: 46%; top: 27%; left: 27%; border-style: dashed; animation: spin 30s linear infinite reverse; }
+.about-visual .core { position: absolute; width: 90px; height: 90px; top: calc(50% - 45px); left: calc(50% - 45px); border-radius: 50%; background: var(--grad-accent); filter: blur(2px); box-shadow: 0 0 60px 10px rgba(0,230,216,0.35); }
+@keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+/* ============================================================
+   Pricing
+   ============================================================ */
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+.price-card {
+  background: var(--grey-dark);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 34px 28px;
+  display: flex; flex-direction: column;
+  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.price-card:hover { transform: translateY(-6px); }
+.price-card.featured {
+  border-color: rgba(0,230,216,0.4);
+  background: linear-gradient(180deg, rgba(0,230,216,0.06), var(--grey-dark) 40%);
+  position: relative;
+}
+.price-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--grad-accent); color: #04070f;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 999px; font-weight: 700;
+}
+.price-plan { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white-faint); margin-bottom: 14px; }
+.price-amount { font-family: var(--font-display); font-size: 42px; font-weight: 700; margin-bottom: 4px; }
+.price-amount span { font-size: 15px; color: var(--white-faint); font-weight: 400; font-family: var(--font-body); }
+.price-desc { color: var(--white-dim); font-size: 14px; margin-bottom: 26px; }
+.price-features { display: grid; gap: 12px; margin-bottom: 28px; flex: 1; }
+.price-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--white-dim); }
+.price-features svg { color: var(--cyan); flex-shrink: 0; }
+
+/* ============================================================
+   Testimonials
+   ============================================================ */
+.testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.testimonial-card { background: var(--grey-dark); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.testimonial-stars { color: var(--cyan); font-size: 13px; letter-spacing: 2px; }
+.testimonial-quote { color: var(--white-dim); font-size: 14.5px; line-height: 1.7; }
+.testimonial-person { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.testimonial-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--grad-accent); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #04070f; }
+.testimonial-person b { display: block; font-size: 14px; }
+.testimonial-person span { font-size: 12.5px; color: var(--white-faint); }
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq-list { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+.faq-item { background: var(--grey-dark); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.faq-question {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 500;
+}
+.faq-question .plus { flex-shrink: 0; width: 22px; height: 22px; position: relative; }
+.faq-question .plus::before, .faq-question .plus::after {
+  content: ""; position: absolute; background: var(--cyan); border-radius: 2px;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+.faq-question .plus::before { width: 14px; height: 2px; }
+.faq-question .plus::after { width: 2px; height: 14px; transition: transform 0.3s var(--ease); }
+.faq-item.open .plus::after { transform: translate(-50%, -50%) rotate(90deg) scaleY(0); }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease); }
+.faq-answer p { padding: 0 24px 22px; color: var(--white-dim); font-size: 14.5px; }
+.faq-item.open .faq-answer { max-height: 200px; }
+
+/* ============================================================
+   CTA
+   ============================================================ */
+.cta {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  margin: 0 32px;
+  padding: 90px 40px;
+  text-align: center;
+  background: linear-gradient(160deg, var(--charcoal), var(--black) 70%);
+  border: 1px solid var(--line-strong);
+}
+.cta::before {
+  content: "";
+  position: absolute; inset: -40%;
+  background: var(--grad-radial);
+  animation: ctadrift 12s ease-in-out infinite;
+}
+@keyframes ctadrift { 0%,100%{ transform: translate(0,0);} 50%{ transform: translate(6%, 4%);} }
+.cta-content { position: relative; max-width: 620px; margin: 0 auto; }
+.cta h2 { font-family: var(--font-display); font-size: clamp(30px, 4vw, 44px); margin-bottom: 16px; }
+.cta p { color: var(--white-dim); margin-bottom: 34px; font-size: 16px; }
+.cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================
+   Newsletter
+   ============================================================ */
+.newsletter-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: 40px 44px;
+  background: var(--grey-dark);
+}
+.newsletter-copy h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 6px; }
+.newsletter-copy p { color: var(--white-dim); font-size: 14.5px; }
+.newsletter-form { display: flex; gap: 10px; flex: 1; max-width: 420px; }
+.newsletter-form input {
+  flex: 1;
+  padding: 13px 18px;
+  background: var(--charcoal);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--white);
+}
+.newsletter-form input::placeholder { color: var(--white-faint); }
+.newsletter-status { font-size: 12.5px; margin-top: 10px; font-family: var(--font-mono); min-height: 16px; }
+.newsletter-status.ok { color: var(--cyan); }
+.newsletter-status.err { color: #ff6b6b; }
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.footer { padding: 90px 0 34px; border-top: 1px solid var(--line); }
+.footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; margin-bottom: 60px; }
+.footer-brand p { color: var(--white-dim); font-size: 14px; margin: 16px 0 22px; max-width: 280px; }
+.footer-social { display: flex; gap: 10px; }
+.footer-social a {
+  width: 36px; height: 36px; border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  color: var(--white-dim);
+}
+.footer-social a:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-3px); }
+.footer-col h4 { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white-faint); margin-bottom: 18px; }
+.footer-col ul { display: grid; gap: 12px; }
+.footer-col a { color: var(--white-dim); font-size: 14.5px; transition: color 0.25s ease; }
+.footer-col a:hover { color: var(--white); }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--white-faint); font-size: 13px; }
+.footer-bottom .legal { display: flex; gap: 20px; }
+
+/* ============================================================
+   Mobile Navigation
+   ============================================================ */
+.mobile-menu {
+  position: fixed; inset: 0;
+  z-index: 999;
+  background: rgba(5,5,5,0.98);
+  backdrop-filter: blur(10px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 28px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), visibility 0.4s;
+}
+.mobile-menu.open { opacity: 1; visibility: visible; transform: translateY(0); }
+.mobile-menu a { font-family: var(--font-display); font-size: 26px; color: var(--white); }
+.mobile-menu .btn { margin-top: 20px; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1024px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { max-width: 520px; margin: 0 auto; }
+  .about-inner { grid-template-columns: 1fr; }
+  .about-visual { max-width: 420px; margin: 0 auto; order: -1; }
+  .features-grid, .pricing-grid, .testimonials-grid, .steps { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 860px) {
+  .nav-links, .nav-actions .btn-ghost { display: none; }
+  .nav-toggle { display: flex; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  section { padding: 96px 0; }
+}
+
+@media (max-width: 640px) {
+  .container { padding: 0 20px; }
+  .features-grid, .pricing-grid, .testimonials-grid, .steps, .footer-grid { grid-template-columns: 1fr; }
+  .hero { padding: 150px 0 80px; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .btn { width: 100%; }
+  .newsletter-inner { flex-direction: column; align-items: stretch; text-align: center; }
+  .newsletter-form { max-width: none; }
+  .cta { margin: 0 20px; padding: 60px 24px; }
+  .trusted-strip .container { flex-direction: column; text-align: center; gap: 24px; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .chart-card, .activity-card { grid-column: 1 / -1; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="logo" aria-label="Nova AI home">
+      <span class="logo-mark" aria-hidden="true"></span>
+      Nova AI
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#about">About</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="#contact" class="btn btn-ghost">Sign in</a>
+      <a href="#pricing" class="btn btn-primary">Get started</a>
+    </div>
+
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+  <a href="#features">Features</a>
+  <a href="#how-it-works">How it works</a>
+  <a href="#about">About</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#faq">FAQ</a>
+  <a href="#contact">Contact</a>
+  <a href="#pricing" class="btn btn-primary">Get started</a>
+</nav>
+
+<main id="top">
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Now live — Nova 2.4</span>
+        <h1>Automate the busywork.<br>Focus on <span>the real work.</span></h1>
+        <p>Nova AI connects your tools, watches your workflows, and handles the repetitive parts — so your team spends its time on decisions only humans can make.</p>
+
+        <div class="hero-actions">
+          <a href="#pricing" class="btn btn-primary">Start free trial</a>
+          <a href="#how-it-works" class="btn btn-ghost">See how it works</a>
+        </div>
+
+        <div class="hero-social-proof">
+          <div class="avatar-stack" aria-hidden="true">
+            <span>JK</span><span>MR</span><span>AS</span><span>+2K</span>
+          </div>
+          <div class="rating">
+            <span class="stars" aria-hidden="true">★★★★★</span>
+            <small>4.9/5 from 2,300+ teams</small>
+          </div>
+        </div>
+
+        <div class="hero-trusted">
+          <p>Trusted by teams at</p>
+          <div class="logo-row" aria-hidden="true">
+            <svg viewBox="0 0 100 24" fill="none"><text x="0" y="17" font-family="Space Grotesk" font-size="16" font-weight="600" fill="currentColor">Arclight</text></svg>
+            <svg viewBox="0 0 100 24" fill="none"><text x="0" y="17" font-family="Space Grotesk" font-size="16" font-weight="600" fill="currentColor">Ledger</text></svg>
+            <svg viewBox="0 0 100 24" fill="none"><text x="0" y="17" font-family="Space Grotesk" font-size="16" font-weight="600" fill="currentColor">Fielder</text></svg>
+            <svg viewBox="0 0 100 24" fill="none"><text x="0" y="17" font-family="Space Grotesk" font-size="16" font-weight="600" fill="currentColor">Northwind</text></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="dashboard-float f1">
+          <span class="ico" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#04070f" stroke-width="2.4"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          </span>
+          <span class="txt"><b>Automation live</b><small>4 workflows running</small></span>
+        </div>
+
+        <div class="dashboard">
+          <div class="dashboard-topbar">
+            <div class="dashboard-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="dashboard-title">Nova · Live Overview</div>
+            <div class="dashboard-live"><span></span>Synced</div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="dboard-card chart-card">
+              <span class="label">Task throughput</span>
+              <span class="value">1,284<span class="delta"> +18%</span></span>
+              <div class="chart-bars" aria-hidden="true">
+                <i style="height:40%; animation-delay:.05s"></i>
+                <i style="height:65%; animation-delay:.1s"></i>
+                <i style="height:50%; animation-delay:.15s"></i>
+                <i style="height:80%; animation-delay:.2s"></i>
+                <i style="height:60%; animation-delay:.25s"></i>
+                <i style="height:95%; animation-delay:.3s"></i>
+                <i style="height:70%; animation-delay:.35s"></i>
+              </div>
+            </div>
+
+            <div class="dboard-card progress-card">
+              <span class="label">Active users</span>
+              <span class="value">8,402</span>
+              <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+              <span class="delta">78% of monthly goal</span>
+            </div>
+
+            <div class="dboard-card status-card">
+              <div>
+                <span class="label">AI status</span>
+                <span class="value">Optimal</span>
+              </div>
+              <span class="dashboard-live"><span></span></span>
+            </div>
+
+            <div class="dboard-card activity-card">
+              <span class="label">Recent activity</span>
+              <div class="activity-row"><span class="dot" aria-hidden="true"></span><span class="who">Invoice workflow completed</span><span class="when">2m</span></div>
+              <div class="activity-row"><span class="dot" aria-hidden="true"></span><span class="who">New dataset synced from CRM</span><span class="when">14m</span></div>
+              <div class="activity-row"><span class="dot" aria-hidden="true"></span><span class="who">Anomaly resolved automatically</span><span class="when">41m</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-float f2">
+          <span class="ico" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#04070f" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <span class="txt"><b>Revenue +24%</b><small>vs last quarter</small></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TRUSTED STRIP
+       ============================================================ -->
+  <section class="trusted-strip">
+    <div class="container">
+      <p>Powering operations for 2,300+ companies</p>
+      <div class="logo-row" aria-hidden="true">
+        <svg viewBox="0 0 100 24"><text x="0" y="17" font-family="Space Grotesk" font-size="15" font-weight="600" fill="currentColor">Arclight</text></svg>
+        <svg viewBox="0 0 100 24"><text x="0" y="17" font-family="Space Grotesk" font-size="15" font-weight="600" fill="currentColor">Ledger</text></svg>
+        <svg viewBox="0 0 100 24"><text x="0" y="17" font-family="Space Grotesk" font-size="15" font-weight="600" fill="currentColor">Fielder</text></svg>
+        <svg viewBox="0 0 100 24"><text x="0" y="17" font-family="Space Grotesk" font-size="15" font-weight="600" fill="currentColor">Northwind</text></svg>
+        <svg viewBox="0 0 100 24"><text x="0" y="17" font-family="Space Grotesk" font-size="15" font-weight="600" fill="currentColor">Harborlight</text></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURES
+       ============================================================ -->
+  <section id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Features</span>
+        <h2>Everything your workflow needed, in one layer</h2>
+        <p>Nova sits on top of the tools you already use and quietly handles the parts that don't need a human.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+          <h3>Instant automation</h3>
+          <p>Turn any repeatable process into a workflow in minutes — no code, no engineering ticket.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-4 4"/></svg></span>
+          <h3>Real-time analytics</h3>
+          <p>Live dashboards track every workflow so you always know what's running and what needs attention.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <h3>200+ integrations</h3>
+          <p>Connect your CRM, inbox, spreadsheets, and databases in a couple of clicks — no migrations.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 7v6c0 5 4 9 9 9s9-4 9-9V7l-9-5z"/></svg></span>
+          <h3>Enterprise-grade security</h3>
+          <p>SOC 2 Type II, end-to-end encryption, and granular permissions built in from day one.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+          <h3>24/7 anomaly detection</h3>
+          <p>Nova watches your data around the clock and flags what looks wrong before it becomes a problem.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v4H4z"/><path d="M4 12h10v8H4z"/><path d="M17 12h3v8h-3z"/></svg></span>
+          <h3>Custom reporting</h3>
+          <p>Build the exact report your stakeholders want, and have it delivered on the schedule they need.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STATISTICS
+       ============================================================ -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item reveal">
+          <div class="num"><span data-count="50" data-suffix="K+">0</span></div>
+          <div class="cap">Active users</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="num"><span data-count="98" data-suffix="%">0</span></div>
+          <div class="cap">Customer satisfaction</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="num"><span data-count="99.99" data-suffix="%">0</span></div>
+          <div class="cap">Platform uptime</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="num"><span data-count="120" data-suffix="+">0</span></div>
+          <div class="cap">Countries served</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       HOW IT WORKS
+       ============================================================ -->
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Process</span>
+        <h2>Three steps from signup to shipped</h2>
+        <p>Nova is designed to get out of your way fast — most teams automate their first workflow the same day.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card reveal">
+          <span class="step-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M4 12h4M16 12h4M12 4v4M12 16v4"/></svg></span>
+          <div class="step-index">Step 01</div>
+          <h3>Connect</h3>
+          <p>Link the tools you already use — Nova reads your existing structure, no setup migration required.</p>
+        </div>
+        <div class="step-card reveal">
+          <span class="step-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+          <div class="step-index">Step 02</div>
+          <h3>Automate</h3>
+          <p>Describe the workflow in plain language and Nova builds it — approve once, and it runs itself.</p>
+        </div>
+        <div class="step-card reveal">
+          <span class="step-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+          <div class="step-index">Step 03</div>
+          <h3>Grow</h3>
+          <p>Track impact in the live dashboard and scale the workflows that save the most time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ABOUT
+       ============================================================ -->
+  <section id="about">
+    <div class="container about-inner">
+      <div class="about-visual reveal" aria-hidden="true">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="core"></div>
+      </div>
+
+      <div class="about-copy reveal">
+        <span class="eyebrow">About Nova</span>
+        <h2>Built by operators, for operators</h2>
+        <p>Nova AI started in 2022 when our founding team, coming from operations roles at fast-growing startups, got tired of rebuilding the same spreadsheets and approval chains at every company.</p>
+        <p>Today Nova runs quietly behind the scenes for thousands of teams — routing tickets, reconciling data, and catching anomalies before they turn into incidents.</p>
+        <ul class="about-list">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Independent, remote-first team across 14 countries</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> SOC 2 Type II certified since 2023</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Carbon-neutral infrastructure</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PRICING
+       ============================================================ -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2>Simple plans that scale with your team</h2>
+        <p>Start free. Upgrade when automation starts paying for itself — most teams do within the first month.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card reveal">
+          <div class="price-plan">Starter</div>
+          <div class="price-amount">$0<span>/month</span></div>
+          <p class="price-desc">For individuals trying Nova on a first workflow.</p>
+          <ul class="price-features">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> 3 active workflows</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> 2 integrations</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Community support</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> 7-day history</li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost btn-block">Start for free</a>
+        </div>
+
+        <div class="price-card featured reveal">
+          <span class="price-badge">Most popular</span>
+          <div class="price-plan">Professional</div>
+          <div class="price-amount">$49<span>/month</span></div>
+          <p class="price-desc">For growing teams automating across departments.</p>
+          <ul class="price-features">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Unlimited workflows</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> 50+ integrations</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Priority support</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Full analytics suite</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> 1-year history</li>
+          </ul>
+          <a href="#contact" class="btn btn-primary btn-block">Start free trial</a>
+        </div>
+
+        <div class="price-card reveal">
+          <div class="price-plan">Enterprise</div>
+          <div class="price-amount">Custom</div>
+          <p class="price-desc">For organizations with advanced security and scale needs.</p>
+          <ul class="price-features">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Unlimited everything</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Dedicated infrastructure</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> SSO & custom roles</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Dedicated success manager</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> Unlimited history</li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost btn-block">Talk to sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TESTIMONIALS
+       ============================================================ -->
+  <section id="testimonials">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Testimonials</span>
+        <h2>Teams run leaner with Nova</h2>
+        <p>A few words from operators who handed the busywork to Nova.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <article class="testimonial-card reveal">
+          <span class="testimonial-stars" aria-hidden="true">★★★★★</span>
+          <p class="testimonial-quote">We automated our entire invoice reconciliation process in a week. What used to take two people three days a month now runs itself.</p>
+          <div class="testimonial-person">
+            <span class="testimonial-avatar" aria-hidden="true">JK</span>
+            <div><b>Jamie Kwan</b><span>Head of Operations, Arclight</span></div>
+          </div>
+        </article>
+
+        <article class="testimonial-card reveal">
+          <span class="testimonial-stars" aria-hidden="true">★★★★★</span>
+          <p class="testimonial-quote">The anomaly detection alone paid for the subscription in the first month by catching a billing error before it hit customers.</p>
+          <div class="testimonial-person">
+            <span class="testimonial-avatar" aria-hidden="true">MR</span>
+            <div><b>Marcus Reyes</b><span>VP Finance, Ledger</span></div>
+          </div>
+        </article>
+
+        <article class="testimonial-card reveal">
+          <span class="testimonial-stars" aria-hidden="true">★★★★★</span>
+          <p class="testimonial-quote">Setup took an afternoon, not a quarter. Our team shipped its first automated workflow before the kickoff call even ended.</p>
+          <div class="testimonial-person">
+            <span class="testimonial-avatar" aria-hidden="true">AS</span>
+            <div><b>Amara Singh</b><span>COO, Fielder</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FAQ
+       ============================================================ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions, answered</h2>
+        <p>Can't find what you're looking for? Reach out to our team below.</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <button class="faq-question" aria-expanded="false">Do I need to know how to code?<span class="plus" aria-hidden="true"></span></button>
+          <div class="faq-answer"><p>No. Workflows are built by describing what you want in plain language, and Nova assembles the automation for you.</p></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" aria-expanded="false">Which tools does Nova integrate with?<span class="plus" aria-hidden="true"></span></button>
+          <div class="faq-answer"><p>Nova connects to over 200 tools, including common CRMs, spreadsheets, inboxes, and databases, with new integrations added monthly.</p></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" aria-expanded="false">Is my data secure?<span class="plus" aria-hidden="true"></span></button>
+          <div class="faq-answer"><p>Yes. Nova is SOC 2 Type II certified and encrypts data in transit and at rest, with granular, role-based permissions.</p></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" aria-expanded="false">Can I cancel anytime?<span class="plus" aria-hidden="true"></span></button>
+          <div class="faq-answer"><p>Yes, plans are month-to-month with no long-term contract, and you can cancel or downgrade at any time from your account.</p></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" aria-expanded="false">Does Nova offer a free trial?<span class="plus" aria-hidden="true"></span></button>
+          <div class="faq-answer"><p>Every paid plan includes a 14-day free trial with full access, and the Starter plan is free indefinitely.</p></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" aria-expanded="false">What kind of support is included?<span class="plus" aria-hidden="true"></span></button>
+          <div class="faq-answer"><p>Starter includes community support, Professional adds priority chat and email, and Enterprise includes a dedicated success manager.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA
+       ============================================================ -->
+  <section>
+    <div class="container">
+      <div class="cta reveal">
+        <div class="cta-content">
+          <h2>Ready to stop doing the busywork?</h2>
+          <p>Join 2,300+ teams that have handed their repetitive workflows to Nova — set up your first automation in minutes.</p>
+          <div class="cta-actions">
+            <a href="#pricing" class="btn btn-primary">Start free trial</a>
+            <a href="#contact" class="btn btn-ghost">Talk to sales</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NEWSLETTER
+       ============================================================ -->
+  <section id="contact" style="padding-top:0;">
+    <div class="container">
+      <div class="newsletter-inner reveal">
+        <div class="newsletter-copy">
+          <h3>Get product updates</h3>
+          <p>One email a month. New features, automation templates, no spam.</p>
+        </div>
+        <div>
+          <form class="newsletter-form" novalidate>
+            <label for="newsletter-email" class="sr-only" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Email address</label>
+            <input id="newsletter-email" type="email" placeholder="you@company.com" autocomplete="email" required />
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+          </form>
+          <div class="newsletter-status" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="logo" aria-label="Nova AI home">
+          <span class="logo-mark" aria-hidden="true"></span>
+          Nova AI
+        </a>
+        <p>The operating layer for teams that automate the repetitive, focus on the important, and grow without adding headcount.</p>
+        <div class="footer-social" aria-label="Social links">
+          <a href="#" aria-label="Nova AI on X"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+          <a href="#" aria-label="Nova AI on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="5" r="1.5"/><path d="M11 21v-7a3 3 0 0 1 6 0v7M11 21v-9"/></svg></a>
+          <a href="#" aria-label="Nova AI on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.3-.3 4.5-1.1 4.5-5A4 4 0 0 0 18 7.5 3.7 3.7 0 0 0 18 5s-1-.3-3 1a10.5 10.5 0 0 0-6 0C7 5 6 5.3 6 5.3A3.7 3.7 0 0 0 6 7.5 4 4 0 0 0 5 10.5c0 3.9 2.2 4.7 4.5 5-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#">Documentation</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy policy</a></li>
+          <li><a href="#">Terms of service</a></li>
+          <li><a href="#">Security</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Nova AI, Inc. All rights reserved.</span>
+      <div class="legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Status</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+// NOVA AI — script.js
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  initNavScroll();
+  initMobileMenu();
+  initSmoothScroll();
+  initScrollReveal();
+  initFAQ();
+  initNewsletter();
+  initCounters();
+});
+
+// ----------------------------------------------------------
+// Sticky nav: add glass background after scrolling
+// ----------------------------------------------------------
+function initNavScroll() {
+  const nav = document.querySelector('.nav');
+  if (!nav) return;
+
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 24);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+// ----------------------------------------------------------
+// Mobile hamburger menu
+// ----------------------------------------------------------
+function initMobileMenu() {
+  const toggle = document.querySelector('.nav-toggle');
+  const menu = document.querySelector('.mobile-menu');
+  if (!toggle || !menu) return;
+
+  const closeMenu = () => {
+    toggle.classList.remove('active');
+    menu.classList.remove('open');
+    document.body.style.overflow = '';
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+
+  const openMenu = () => {
+    toggle.classList.add('active');
+    menu.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    toggle.setAttribute('aria-expanded', 'true');
+  };
+
+  toggle.addEventListener('click', () => {
+    const isOpen = menu.classList.contains('open');
+    isOpen ? closeMenu() : openMenu();
+  });
+
+  menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+}
+
+// ----------------------------------------------------------
+// Smooth scroll for in-page anchor links
+// ----------------------------------------------------------
+function initSmoothScroll() {
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const id = link.getAttribute('href');
+      if (id.length < 2) return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      const navHeight = document.querySelector('.nav')?.offsetHeight || 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 16;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  });
+}
+
+// ----------------------------------------------------------
+// Scroll-reveal animations via Intersection Observer
+// ----------------------------------------------------------
+function initScrollReveal() {
+  const targets = document.querySelectorAll('.reveal');
+  if (!targets.length) return;
+
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target); // trigger once
+        }
+      });
+    },
+    { threshold: 0.15, rootMargin: '0px 0px -60px 0px' }
+  );
+
+  targets.forEach((el) => observer.observe(el));
+}
+
+// ----------------------------------------------------------
+// FAQ accordion
+// ----------------------------------------------------------
+function initFAQ() {
+  const items = document.querySelectorAll('.faq-item');
+  items.forEach((item) => {
+    const question = item.querySelector('.faq-question');
+    question.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      items.forEach((i) => {
+        i.classList.remove('open');
+        i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        question.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+}
+
+// ----------------------------------------------------------
+// Newsletter form validation (no backend — front-end only)
+// ----------------------------------------------------------
+function initNewsletter() {
+  const form = document.querySelector('.newsletter-form');
+  if (!form) return;
+  const input = form.querySelector('input[type="email"]');
+  const status = document.querySelector('.newsletter-status');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = input.value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(value)) {
+      status.textContent = 'Enter a valid email address.';
+      status.className = 'newsletter-status err';
+      input.focus();
+      return;
+    }
+
+    status.textContent = `You're subscribed with ${value}.`;
+    status.className = 'newsletter-status ok';
+    form.reset();
+  });
+}
+
+// ----------------------------------------------------------
+// Animated statistic counters
+// ----------------------------------------------------------
+function initCounters() {
+  const counters = document.querySelectorAll('[data-count]');
+  if (!counters.length) return;
+
+  const animate = (el) => {
+    const target = parseFloat(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const decimals = el.dataset.count.includes('.') ? el.dataset.count.split('.')[1].length : 0;
+    const duration = 1600;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = target * eased;
+      el.textContent = value.toFixed(decimals) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (!('IntersectionObserver' in window)) {
+    counters.forEach(animate);
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.6 }
+  );
+  counters.forEach((el) => observer.observe(el));
+}
+
+</script>
+</body>
+</html>
